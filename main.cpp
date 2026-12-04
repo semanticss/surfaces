@@ -1,10 +1,9 @@
 #include <iostream>
-#include <array>
+#include <iomanip>
 #include <cmath>
 #include <fstream>
 #include <Eigen/Dense>
-#include <string>
-#include <iomanip>
+#include <vector>
 #include <functional>
 
 using namespace std;
@@ -14,9 +13,11 @@ using Vec2 = Eigen::Vector2d;
 using Mat2 = Eigen::Matrix2d;
 using State = Eigen::Vector4d;
 
-class Surface{
+
+
+class Surface {
     public:
-        using Parameterization = std::function<Vec3(double, double)>; // read as 'alias for a function that returns Vec3 and takes in two doubles.'
+        using Parameterization = std::function<Vec3(double, double)>;
 
         explicit Surface(Parameterization x) : x_(std::move(x)) {}
 
@@ -38,7 +39,7 @@ class Surface{
             return g;
         }
         
-        Vec2 findGeodesic(const State& initialConditions) const {
+        Vec2 findGeodesicAccleration(const State& initialConditions) const {
             // get position and velocity
             Vec2 geodesicEquations;
             double u = initialConditions(0);
@@ -61,6 +62,33 @@ class Surface{
             return riemannianMetric.ldlt().solve(geodesicEquations);
         }
 
+        std::vector<State> RK4(const State& s0, double stepsize, double time) const {
+            int n = (int)(time / stepsize);
+            std::vector<State> trajectory;
+            State k1, k2, k3, k4;
+
+            State final = s0;
+            trajectory.push_back(final);
+
+            for (int i=0; i<=n;++i) {
+                k1 = stepsize * dsdt(final);
+                k2 = stepsize * dsdt(final + (0.5 * k1));
+                k3 = stepsize * dsdt(final + (0.5 * k2));
+                k4 = stepsize * dsdt(final + k3);
+
+                final = final + (k1 + 2*k2 + 2*k3 + k4) / (6.0);
+                trajectory.push_back(final);
+            }
+
+            return trajectory;
+        }
+
+        State dsdt(const State& s) const {
+            State d;
+            d << s.tail<2>(), findGeodesicAccleration(s);
+            return d;
+        }
+
     private:
         Parameterization x_;
         double h_ = 1e-5;
@@ -74,11 +102,30 @@ int main() {
                     std::cos(v)); // metric is [sin^2v 0; 0 1]
 });
 
-    State initialConditions;
-    initialConditions << 0.3, 1.0, 1.0, 0;
-    cout << sphere.metric(0.0, 3.14 / 2) << endl;
-    cout << sphere.findGeodesic(initialConditions);
+    State s0;
+    s0 << 0.0, M_PI / 2, 1.0, 0.0;
+    auto traj = sphere.RK4(s0, 0.001, 2 * M_PI);
+    cout << traj.back() << endl;
+    cout << "position on surface: " << sphere.getValue(traj.back()[0], traj.back()[1]);
     
-    
+    // fstream ->  includes read(ios::in), write (ios::out), append (ios::app) modes.
+    // ofsteam -> write only
+    // ifstream -> read only
+    ofstream geodesic;
+    geodesic.open("geodesic.csv", ios::out);
+
+    if (!geodesic.is_open()) {
+        cerr << "could not open / create geodesic csv" << endl;
+        return 1;
+    }
+
+    geodesic << setprecision(10);
+    geodesic << "u,v,x,y,z" << endl;
+    for (const State& s : traj) {
+        Vec3 p = sphere.getValue(s(0), s(1));
+        geodesic << s(0) << "," << s(1) << ","
+             << p.x() << "," << p.y() << "," << p.z() << "\n";
+    }
+    geodesic.close(); 
     return 0;
 }
