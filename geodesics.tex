@@ -31,6 +31,7 @@ To anthropomorphize, when a metric $g$ manifests itself in a higher dimensional 
 As we walk on the Earth, we are aware of only any extraneous bending we do; our geodesic curvature, $\kappa_g$. Paths taken without this extra bending are called straight lines. Meanwhile, we are not aware of the unintentional bending we do in order to stay on the surface itself; our normal curvature, $\kappa_n$. Neither is the metric. In other words, $\kappa_n$ can be understood as the amount of bending required by the surface for a curve $\bm{\alpha}$ to stay on it. $\kappa_g$ can be understood as the extra bending that $\bm{\alpha}$ does on the surface itself. Geodesic curvature is a feature of a path \textit{on} the surface, and therefore is intrinsic---indeed, geodesics, $\bm{\alpha}$ with $\kappa_g=0$ and $\ddot{\bm{\alpha}}\perp S$, are determined by the Christoffel symbols $\Gamma_{ij}^{k}$ and thus by the entries of $g$. In the plane in $\mathbb{R}^2$, such $\bm{\alpha}$ are straight lines. On the sphere, such $\bm{\alpha}$ are great circles. On an arbitrary surface $S$, geodesics are straight line analogues. I find this very interesting.
 
 \section{Actual Math}
+Here are some useful definitions and theorems.
 \begin{definition}[Geodesic Curvature]
     Let $\bm{t}$ be the unit tangent vector field along a curve $\bm{\alpha}$ with respect to the arc length parameter $s$. Then,\begin{equation}
         \frac{d\bm{t}}{ds}=\kappa_g \bm{N}\times\bm{t}+\kappa_n\bm{N},
@@ -39,15 +40,15 @@ As we walk on the Earth, we are aware of only any extraneous bending we do; our 
     \end{equation}
 \end{definition}
 \begin{definition}[Geodesic]
-    A smooth curve $\bm{\alpha}:(a,b)\to S\subseteq\mathbb{R}^{m}$ is a geodesic if $\ddot{\bm{\alpha}}$ is perpendicular to the surface for all $t\in(a,b)$.
+    A smooth curve $\bm{\gamma}:(a,b)\to S\subseteq\mathbb{R}^{m}$ is a geodesic if $\ddot{\bm{\gamma}}$ is perpendicular to the surface for all $t\in(a,b)$.
 \end{definition}
 
 \begin{theorem}
-    Let $S\subseteq R^{m}$ be a surface, $p\in S$ and $X\in T_{p}S$. Then, there exists a unique geodesic $\gamma:(a,b)\to S$, $a<0<b$, such that $\gamma(0)=p$ and $\dot{\gamma}(0)=X$.
+    Let $S\subseteq R^{m}$ be a surface, $p\in S$ and $X\in T_{p}S$. Then, there exists a unique geodesic $\bm{\gamma}:(a,b)\to S$, $a<0<b$, such that $\bm{\gamma}(0)=p$ and $\bm{\dot{\gamma}}(0)=X$.
 \end{theorem}
 
 \begin{theorem}\label{thm: geodesic diffeqs}
-    Let $\bm{x}(u,v)$ be a local parameterization of $S$, and $\bm{\alpha}(t)=\bm{x}(u(t),v(t))$ be smooth. Let $E=\pderiv[x]{u}\cdot\pderiv[x]{u}$, $F=\pderiv[x]{u}\cdot\pderiv[x]{v}$, and $G=\pderiv[x]{v}\cdot\pderiv[x]{v}$. Then, $\bm{\alpha}$ is a geodesic if and only if the following equations hold:\begin{equation}\label{eqn: geodesic diffeqs}
+    Let $\bm{x}(u,v)$ be a local parameterization of $S$, and $\bm{\gamma}(t)=\bm{x}(u(t),v(t))$ be smooth. Let $E=\pderiv[x]{u}\cdot\pderiv[x]{u}$, $F=\pderiv[x]{u}\cdot\pderiv[x]{v}$, and $G=\pderiv[x]{v}\cdot\pderiv[x]{v}$. Then, $\bm{\gamma}$ is a geodesic if and only if the following equations hold:\begin{equation}\label{eqn: geodesic diffeqs}
         \begin{aligned}
             \ddot{u}E+\frac{1}{2}\dot{u}^2\pderiv[E]{u}+\dot{u}\dot{v}\pderiv[E]{v}+\ddot{v}F+\dot{v}^2(\pderiv[F]{v}-\frac{1}{2}\pderiv[G]{u})&=0\\
             \ddot{v}G+\frac{1}{2}\dot{v}^2\pderiv[G]{v}+\dot{u}\dot{v}\pderiv[G]{u}+\ddot{u}F+\dot{u}^2(\pderiv[F]{u}-\frac{1}{2}\pderiv[E]{v})&=0.
