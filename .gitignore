@@ -3,3 +3,14 @@ build/
 *.csv
 .vscode/
 .venv/
+*.aux
+*.fdb_latexmk
+*.fls
+*.log
+*.synctex.gz
+*.bcf
+*.bbl
+*.blg
+*.out
+*.run.xml
+*.bib
