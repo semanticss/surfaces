@@ -18,6 +18,30 @@ shapes = {
         "u_range": (0, 2 * np.pi),
         "v_range": (0, 2 * np.pi),
     },
+
+    "saddle": {
+        "param": lambda u, v: (u, v, u**2 - v**2),
+        "u_range": (0, 2 * np.pi),
+        "v_range": (-1,1)
+    },
+
+    "catenoid": {
+        "param": lambda u, v: (np.cosh(v) * np.cos(u), np.cosh(v) * np.sin(u), v),
+        "u_range": (0, 2 * np.pi), 
+        "v_range": (-1.5, 1.5),
+    },
+
+    "helicoid": {
+        "param": lambda u, v: (np.sinh(v) * np.cos(u), np.sinh(v) * np.sin(u), u),
+        "u_range": (0, 2 * np.pi),
+        "v_range": (-1, 4)
+    },
+
+    "bump": {
+        "param": lambda u, v: (u, v, np.exp(-(u**2 + v**2))),
+        "u_range": (-20,20),
+        "v_range": (-20,20),
+    },
 }
 
 for name, shape in shapes.items():

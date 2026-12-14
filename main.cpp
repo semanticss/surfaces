@@ -1,6 +1,7 @@
 #include <iostream>
 #include <iomanip>
 #include <cmath>
+#include <map>
 #include <string>
 #include <fstream>
 #include <Eigen/Dense>
@@ -114,38 +115,45 @@ class Surface {
         double h_ = 1e-5;
 };
 
+
+struct Shape {
+    Surface::Parameterization parameterization;
+    State s0;
+    double time;
+};
+
 int main() {
 
-    Surface sphere([](double u, double v) {
-    return Vec3(sin(v) * cos(u),
-                    sin(v) * sin(u),
-                    cos(v)); // metric is [sin^2v 0; 0 1]
-});
+    const double R = 3.0, r = 1.0;
 
-    const double R = 3.0,r = 1.0;
-    Surface torus([R, r](double u, double v) { // do not need to give types to R and r :)
-        return Vec3((R + (r * cos(v))) * cos(u),
-                    (R + (r * cos(v))) * sin(u),
+const map<string, Shape> shapes = {
+    {"sphere", {[](double u, double v) {
+        return Vec3(sin(v) * cos(u), sin(v) * sin(u), cos(v));
+    }, State(0.0, 1.0, 1.0, 1.0), 20.0}},
+
+    {"torus", {[R, r](double u, double v) {
+        return Vec3((R + r * cos(v)) * cos(u),
+                    (R + r * cos(v)) * sin(u),
                     r * sin(v));
-    });
+    }, State(0.0, 1.0, 1.0, 1.0), 20.0}},
 
-    Surface cone([](double u, double v) {
-        return Vec3(u *  cos(v),
-                    u * sin(v),
-                    u);
-    });
+    {"catenoid", {[](double u, double v) {
+        return Vec3(cosh(v) * cos(u), cosh(v) * sin(u), v);
+    }, State(0.0, 0.5, 1.0, 0.3), 1.5}},
 
-    Surface cylinder([r](double u, double v) {
-        return Vec3(r * sin(u),
-                     r * cos(u),
-                     v);
-    }); 
-    
-    State s0;
-    s0 << 0.0, 1.0, 1.0, 1.0;
+    {"helicoid", {[](double u, double v) {
+        return Vec3(sinh(v) * cos(u), sinh(v) * sin(u), u);
+    }, State(1.0, 1.0, 1.0, 0.3), 10.0}},
 
-    sphere.solve_and_save(s0, 0.001, 2 * M_PI, "../data/sphere.csv");
-    torus.solve_and_save(s0, 0.001, 20.0, "../data/torus.csv");
+    {"bump", {[](double u, double v) {
+        return Vec3(u, v, exp(-(u * u + v * v)));
+    }, State(-1.5, 0.0, 1.0, 0.2), 3.0}},
+};
+
+    for (const auto& [name, shape] : shapes) {
+        Surface surface(shape.parameterization);
+        surface.solve_and_save(shape.s0, 0.001, shape.time, "../data/" + name + ".csv");
+    }
 
     return 0;
 }
